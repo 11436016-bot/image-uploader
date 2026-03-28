@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>工程師專用圖片系統 - 登入</title>
+    <style>
+        body { font-family: 'Consolas', monospace; background: #0d1117; color: #58a6ff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: #161b22; border: 1px solid #30363d; padding: 2.5rem; border-radius: 10px; width: 350px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { color: #f0f6fc; border-bottom: 1px solid #30363d; padding-bottom: 10px; }
+        input { background: #0d1117; border: 1px solid #30363d; color: white; padding: 10px; width: 80%; border-radius: 5px; margin: 15px 0; }
+        button { background: #238636; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 88%; }
+        button:hover { background: #2ea043; }
+        /* 預設隱藏上傳區塊 */
+        #upload-section { display: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div id="login-section">
+            <h2>> SYSTEM_AUTH</h2>
+            <p>請輸入工程師密碼：</p>
+            <input type="password" id="passwordInput" placeholder="Password...">
+            <button onclick="checkPassword()">LOGIN</button>
+            <p id="error-msg" style="color: #f85149; font-size: 0.8rem; display: none;">密碼錯誤，拒絕存取。</p>
+        </div>
+
+        <div id="upload-section">
+            <h2>> UPLOAD_READY</h2>
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="myImage" accept="image/*" required>
+                <button type="submit">EXECUTE_UPLOAD</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function checkPassword() {
+            const pwd = document.getElementById('passwordInput').value;
+            // 這裡設定你的簡易密碼，例如：admin123
+            if (pwd === 'admin123') {
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('upload-section').style.display = 'block';
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
