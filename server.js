@@ -1,58 +1,59 @@
 const express = require('express');
 const multer = require('multer');
+const cloudinary = require('cloudinary').v2;
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const path = require('path');
-const fs = require('fs');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-// 確認 uploads 資料夾存在，不存在就自動建立node server.js
-const uploadDir = './uploads';
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir);
-}
+// ==========================================
+// 1. 在這裡填入你的 Cloudinary 身分證
+// ==========================================
+cloudinary.config({
+    cloud_name: 'dq0y9lgrg', 
+    api_key: '696577359221134',
+    api_secret: '2fMIGAeARMGgOAXD8BSN26mmjGs'
+});
 
-// 設定圖片儲存邏輯
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, uploadDir);
+// 2. 設定雲端儲存空間
+const storage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: {
+        folder: 'ai-training-data', // 雲端上的資料夾名稱
+        allowed_formats: ['jpg', 'png', 'jpeg'],
     },
-    filename: (req, file, cb) => {
-        // 自動加上時間戳記避免檔名重複
-        cb(null, Date.now() + path.extname(file.originalname));
-    }
 });
 
 const upload = multer({ storage: storage });
 
-// 讓 public 資料夾裡的檔案可以被瀏覽器讀取
 app.use(express.static('public'));
 
-// 處理上傳請求的 API
-// 1. 先加這一行，讓瀏覽器看得到 uploads 資料夾裡的圖片
-app.use('/uploads', express.static('uploads'));
-
-// 2. 更新後的上傳處理邏輯
+// 3. 上傳處理
 app.post('/upload', upload.single('myImage'), (req, res) => {
     if (req.file) {
-        const fileName = req.file.filename;
-        // 直接回傳一個漂亮顯示圖片的網頁
+        // 這裡的 req.file.path 就是 Cloudinary 給你的永久網址！
+        const imageUrl = req.file.path;
+        
+        console.log('AI 訓練圖片網址:', imageUrl);
+
         res.send(`
             <div style="text-align: center; font-family: sans-serif; background: #0d1117; color: white; height: 100vh; padding: 50px;">
-                <h2 style="color: #238636;">✔ 上傳成功！</h2>
-                <p style="color: #8b949e;">檔案名稱：${fileName}</p>
+                <h2 style="color: #238636;">✔ 成功存入雲端倉庫！</h2>
+                <p style="color: #8b949e;">這個網址可以提供給 AI 後端使用：</p>
+                <code style="background: #161b22; padding: 10px; display: block; word-break: break-all; color: #58a6ff;">${imageUrl}</code>
                 <div style="margin-top: 20px;">
-                    <img src="/uploads/${fileName}" style="max-width: 80%; border: 2px solid #30363d; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+                    <img src="${imageUrl}" style="max-width: 80%; border: 2px solid #30363d; border-radius: 8px;">
                 </div>
-                <br><br>
-                <a href="/" style="color: #58a6ff; text-decoration: none; border: 1px solid #58a6ff; padding: 8px 16px; border-radius: 5px;">← 返回繼續上傳</a>
+                <br>
+                <a href="/" style="color: #58a6ff; text-decoration: none;">← 返回上傳下一張</a>
             </div>
         `);
     } else {
         res.status(400).send('上傳失敗');
     }
 });
-// 檢查這一段有沒有在最下面：
+
 app.listen(PORT, () => {
-    console.log(`🚀 網頁已啟動：http://localhost:${PORT}`);
+    console.log(`🚀 AI 收集系統已啟動：http://localhost:${PORT}`);
 });
